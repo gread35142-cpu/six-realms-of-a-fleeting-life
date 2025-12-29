@@ -1,0 +1,1570 @@
+/* --- (配色系統) --- */
+:root {
+    --primary-blue: #005BAC;   /* Logo 的深藍 */
+    --primary-orange: #F58A3E; /* 建築物的橘色 */
+    --bg-light: #f9f9f9;       /* Aristo 風格淺灰 */
+    --text-main: #333;
+    --text-gray: #666;
+    
+    /* SDG 顏色 */
+    --sdg-orange: #F58A3E;
+    --sdg-green: #4C9F38;
+    --sdg-blue: #26BDE2;
+    --sdg-yellow: #FCC30B;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* --- 動態背景切換系統 --- */
+body {
+    transition: background-color 0.8s ease, color 0.8s ease;
+    background-color: #0f2027; /* 預設深色 (配合 Hero) */
+}
+
+/* 當背景變深色時，透過 JS 加入這個 class，讓文字自動變白 */
+body.dark-mode {
+    color: #fff;
+}
+
+/* 針對深色模式下的標題和內文微調 */
+body.dark-mode h2, 
+body.dark-mode h3, 
+body.dark-mode h4,
+body.dark-mode p,
+body.dark-mode li {
+    color: #fff; /* 強制變白 */
+}
+
+body.dark-mode .text-gray,
+body.dark-mode .desc {
+    color: rgba(255, 255, 255, 0.7); /* 次要文字變灰白 */
+}
+
+/* 讓原本 section 的背景透明，這樣才能看到 body 的顏色變化 */
+section, header, footer {
+    background-color: transparent !important; /* 強制透明 */
+}
+
+/* --- 解決背景單調：加入一些漸層光暈 --- */
+/* 例如在 Issues 區塊加入一點柔和的漸層 */
+#issues {
+    background-image: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+    /* 注意：因為我們上面設了 transparent，如果要特定區塊有漸層，要用 background-image */
+}
+
+/* 字體設定 */
+h1, h2, h3, h4, .title-en, .logo-text, .footer-logo {
+    font-family: 'Noto Serif TC', serif;
+}
+
+a { text-decoration: none; color: inherit; transition: 0.3s; }
+ul { list-style: none; }
+img { width: 100%; height: auto; display: block; object-fit: cover; }
+
+/* --- 導覽列 (自動隱藏版) --- */
+.navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.95); 
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    z-index: 1000;
+
+   
+    opacity: 0;                  
+    transform: translateY(-100%); 
+    transition: all 0.5s ease;    
+}
+
+/* ★ 關鍵修改：當滑鼠碰到頂部區域時 */
+.navbar:hover {
+    opacity: 1;                /* 變回不透明 */
+    transform: translateY(0);  /* 滑回原本位置 */
+}
+
+.navbar::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; 
+    left: 0;
+    width: 100%;
+    height: 30px;
+    background: transparent;
+}
+/* --- 獨立懸浮按鈕 (三條線提示) --- */
+.menu-trigger {
+    position: fixed;
+    top: 25px;
+    right: 40px;
+    width: 40px;
+    height: 30px;
+    z-index: 1001;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: 0.3s;
+    padding: 5px; 
+    box-sizing: content-box; 
+}
+
+/* 三條線的長相 */
+.menu-trigger .line {
+    width: 100%;
+    height: 3px;
+    background-color: var(--primary-orange); /* 使用你的橘色，最顯眼 */
+    border-radius: 3px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2); /* 加一點陰影，避免背景太花看不到 */
+    transition: 0.3s;
+}
+
+/* 滑鼠移過去時，線條變長或變色互動 (可選) */
+.menu-trigger:hover .line {
+    background-color: #fff; /* 移過去變白色 */
+    transform: scaleX(1.1); /* 稍微變長 */
+}
+
+/* --- 導覽列 (自動隱藏版) --- */
+.navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.98); /* 下來時背景幾乎不透明 */
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    z-index: 1000;
+
+    /* ★ 預設狀態：隱藏起來 */
+    opacity: 0;
+    transform: translateY(-100%); /* 收在畫面上面 */
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); /* 像高級跑車一樣滑順 */
+    pointer-events: none; /* 隱藏時不準點到 */
+}
+
+/* Logo 大小 */
+.navbar .logo img {
+    height: 50px;
+    width: auto;
+}
+
+
+/* 情況 1: 滑鼠碰到「三條線」時 -> 顯示導覽列 */
+.menu-trigger:hover ~ .navbar {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto; /* 出現後可以點 */
+}
+
+/* 情況 2: 滑鼠已經在「導覽列」裡面時 -> 保持顯示 */
+.navbar:hover {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+/* 當導覽列出現時，為了美觀，我們可以讓三條線暫時隱藏 (可選) */
+.menu-trigger:hover {
+    opacity: 0; /* 碰到它，它就消失，換成完整的導覽列接手 */
+}
+
+/* Logo 大小控制 */
+.logo img {
+    height: 60px; /* 根據你的 logo 調整 */
+    width: auto;
+}
+
+.nav-links { display: flex; gap: 30px; align-items: center; }
+.nav-links a { font-weight: 500; font-size: 0.95rem; color:#000 }
+.nav-links a:hover { color: var(--primary-orange); }
+
+.btn-contact {
+    padding: 8px 24px;
+    background: var(--primary-blue);
+    color: #fff !important;
+    border-radius: 50px;
+}
+.btn-contact:hover { background: var(--primary-orange); }
+
+/* --- Hero (輪播版) --- */
+.hero {
+    height: 100vh;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; color: #fff;
+    overflow: hidden; /* 確保圖片不溢出 */
+}
+
+.hero-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: -1;
+}
+
+/* 每一張幻燈片的設定 */
+.hero-slide {
+    position: absolute; /* 讓圖片重疊在一起 */
+    top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    filter: brightness(0.7); /* 維持原本的變暗效果，讓文字清楚 */
+    opacity: 0; /* 預設透明隱藏 */
+    transition: opacity 1.5s ease-in-out; /* 淡入淡出的時間設為 1.5秒 */
+    z-index: 0;
+}
+
+/* 只有當圖片有 'active' class 時才顯示 */
+.hero-slide.active {
+    opacity: 1;
+    z-index: 1;
+}
+
+.hero-content h1 { font-size: 5rem; margin: 20px 0; font-weight: 900; letter-spacing: 5px; }
+.hero-content .subtitle { letter-spacing: 4px; color: var(--primary-orange); font-weight: bold; }
+
+.scroll-indicator {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0.8;
+    z-index: 10; /* 確保指標浮在最上面 */
+}
+.scroll-indicator .line { width: 1px; height: 60px; background: #fff; }
+
+/* --- 通用區塊 --- */
+.section-padding { padding: 100px 0; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 30px; }
+.bg-light { background-color: var(--bg-light); }
+.bg-dark { background-color: #1a1a1a; }
+.text-white { color: #fff; }
+
+.section-header { margin-bottom: 60px; }
+.text-center { text-align: center; }
+.title-en { color: var(--primary-orange); letter-spacing: 2px; font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; }
+.title-ch { font-size: 2.5rem; font-weight: 600; }
+.separator { width: 60px; height: 3px; background: var(--primary-blue); margin: 20px auto; }
+
+
+/* --- Intro (設計理念) --- */
+.flex-row { display: flex; align-items: center; gap: 60px; }
+.intro-text { flex: 1; }
+.intro-img { flex: 1; }
+.intro-img img { border-radius: 20px; box-shadow: 20px 20px 0 rgba(0,91,172,0.1); } 
+
+.tag { background: var(--primary-blue); color: #fff; padding: 4px 10px; font-size: 0.8rem; border-radius: 4px; }
+.section-title { font-size: 2.2rem; margin: 20px 0 30px; line-height: 1.4; color: #222; }
+.highlight { color: var(--primary-orange); border-bottom: 2px solid var(--primary-orange); }
+.desc { color: #666; margin-bottom: 40px; text-align: justify; }
+
+.btn-more { color: var(--primary-blue); font-weight: 700; border-bottom: 1px solid; padding-bottom: 2px; }
+
+.btn-more:hover { color: var(--primary-orange); }
+
+/* --- Social Issues (全新設計：六角卡片格) --- */
+#issues { background: #fff; }
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 30px;
+}
+
+.issue-card {
+    background: #fff;
+    border: 1px solid #eee;
+    padding: 40px 30px;
+    border-radius: 10px;
+    text-align: center;
+    transition: 0.3s;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+}
+
+.issue-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    border-color: var(--primary-orange);
+}
+
+/* 六角形 Icon  */
+.card-icon.hex-shape {
+    width: 60px; height: 60px;
+    margin: 0 auto 25px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 1.2rem;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+.bg-orange { background: var(--sdg-orange); }
+.bg-green { background: var(--sdg-green); }
+.bg-blue { background: var(--sdg-blue); }
+.bg-yellow { background: var(--sdg-yellow); }
+
+.card-content h4 { font-size: 1.4rem; margin-bottom: 10px; color: #222; }
+.sdg-label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 15px; }
+
+.color-orange { color: var(--sdg-orange); }
+.color-green { color: var(--sdg-green); }
+.color-blue { color: var(--sdg-blue); }
+.color-yellow { color: var(--sdg-yellow); }
+
+.card-content p { font-size: 0.95rem; color: #777; line-height: 1.6; text-align: justify; }
+
+/* --- Works Gallery (拼圖式) --- */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 300px;
+    gap: 20px;
+}
+.gallery-item { position: relative; overflow: hidden; cursor: pointer; }
+.gallery-item img { width: 100%; height: 100%; transition: 0.5s; }
+.gallery-item:hover img { transform: scale(1.1); }
+
+.item-large { grid-column: span 2; grid-row: span 2; } /* 大圖 */
+.item-wide { grid-column: span 2; } /* 寬圖 */
+
+/* 懸停遮罩 */
+.overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 91, 172, 0.8); /* 藍色半透明 */
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: 0.3s;
+}
+.gallery-item:hover .overlay { opacity: 1; }
+.overlay h4 { color: #fff; letter-spacing: 2px; font-weight: 500; border: 1px solid #fff; padding: 10px 20px; }
+
+/* --- News --- */
+.news-list { border-top: 1px solid #ddd; }
+.news-item {
+    display: flex; align-items: center; padding: 25px 0;
+    border-bottom: 1px solid #ddd; gap: 30px; transition: 0.2s;
+}
+.news-item:hover { background: #fafafa; padding-left: 15px; }
+.news-date { font-family: 'Noto Serif TC'; color: #888; width: 120px; }
+.news-tag { 
+    background: #eee; padding: 4px 12px; font-size: 0.8rem; 
+    border-radius: 20px; color: #555; text-transform: uppercase; 
+}
+.news-title { flex: 1; font-weight: 500; color: #333; }
+.news-arrow { color: var(--primary-orange); font-weight: bold; }
+
+/* --- Footer --- */
+footer { background: #111; color: #aaa; padding: 80px 0 40px; }
+.footer-content { display: flex; justify-content: space-between; }
+.footer-logo { color: #fff; font-size: 1.8rem; font-weight: bold; margin-bottom: 10px; }
+.contact-info p { margin-bottom: 5px; font-size: 0.9rem; }
+.social-links { display: flex; gap: 20px; margin-bottom: 20px; }
+.social-links a { color: #fff; border-bottom: 1px solid #fff; padding-bottom: 2px; }
+
+/* --- Animations --- */
+.scroll-element { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+.fade-left { transform: translateX(30px); }
+.scrolled { opacity: 1; transform: translate(0, 0); }
+
+/* --- RWD --- */
+@media (max-width: 900px) {
+    .navbar { padding: 15px 20px; }
+    .nav-links { display: none; } /* 簡單隱藏，實際可做漢堡選單 JS */
+    
+    .hero-content h1 { font-size: 3rem; }
+    
+    .flex-row { flex-direction: column; }
+    .intro-img { order: -1; width: 100%; }
+    
+    .gallery-grid { grid-template-columns: 1fr; grid-auto-rows: 250px; }
+    .item-large, .item-wide { grid-column: span 1; grid-row: span 1; }
+    
+    .footer-content { flex-direction: column; gap: 40px; }
+    
+    .news-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+/* --- Location (基地選擇) --- */
+#location {
+    position: relative;
+    overflow: hidden;
+    background-color: #fff; /* 基底白色 */
+}
+
+/* 仿 Aristo 的米色有機背景塊 */
+.organic-bg {
+    position: absolute;
+    top: 10%;
+    left: -10%;
+    width: 60%;
+    height: 80%;
+    background-color: #f4f1ea; /* 米黃色 */
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; /* 不規則圓形 */
+    z-index: 0;
+    opacity: 0.6;
+    transform: rotate(-10deg);
+}
+
+.location-wrapper {
+    position: relative;
+    z-index: 1; /* 浮在背景上 */
+    display: flex;
+    align-items: center;
+    gap: 80px;
+}
+
+.loc-content { flex: 1; }
+
+.loc-content .section-title {
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+}
+/* --- Location 背景有機圓形動畫 --- */
+
+#location .organic-bg {
+    position: absolute;
+    top: -10%; 
+    left: -10%;
+    width: 80vh; /* 稍微加大一點，效果更好 */
+    height: 80vh;
+    background-color: var(--primary-orange);
+    opacity: 0.15; /* 稍微調高一點點透明度 */
+    z-index: 0;
+    
+    /* 初始形狀 */
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+    
+    /* ★ 關鍵：套用變形動畫 (15秒一次循環) */
+    animation: morph 15s ease-in-out infinite alternate;
+    
+    /* 讓變形更滑順，不會卡卡的 */
+    will-change: border-radius, transform;
+}
+
+/* 讓它像水一樣流動的變形動畫 */
+@keyframes morph {
+    0% {
+        border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+        transform: rotate(-10deg) translate(0, 0);
+    }
+    33% {
+        border-radius: 70% 30% 50% 50% / 30% 30% 70% 70%;
+        transform: rotate(10deg) translate(30px, 10px);
+    }
+    66% {
+        border-radius: 100% 60% 60% 100% / 100% 100% 60% 60%;
+        transform: rotate(-5deg) translate(-20px, -10px);
+    }
+    100% {
+        border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+        transform: rotate(-10deg) translate(0, 0);
+    }
+}
+
+/* 數據儀表板樣式 */
+.loc-stats {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 40px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(5px);
+    border-radius: 10px;
+    border: 1px solid #eee;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-num {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+    line-height: 1;
+}
+
+.stat-num small {
+    font-size: 1rem;
+    color: #888;
+    margin-left: 2px;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 5px;
+}
+
+.stat-divider {
+    width: 1px;
+    height: 40px;
+    background-color: #ddd;
+}
+
+/* 地圖區域 */
+.loc-map { flex: 1.2; text-align: right; }
+
+.map-frame {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 20px 20px 0 var(--primary-orange); /* 橘色影子呼應建築 */
+    border: 5px solid #fff;
+}
+
+.map-frame img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.5s;
+}
+
+.map-frame:hover img {
+    transform: scale(1.05);
+}
+
+.map-caption {
+    font-size: 0.85rem;
+    color: #888;
+    margin-top: 15px;
+    font-style: italic;
+}
+
+/* 地圖上的紅點擴散動畫 (裝飾用) */
+.map-pin {
+    position: absolute;
+    top: 50%; left: 50%; /* 預設在中間，你可以自己微調 top/left % */
+    width: 20px; height: 20px;
+    background: red;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    transform: translate(-50%, -50%);
+}
+
+.map-pin::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 100%; height: 100%;
+    background: rgba(255, 0, 0, 0.5);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+    100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+}
+
+/* RWD 手機版 */
+@media (max-width: 900px) {
+    .location-wrapper { flex-direction: column; gap: 40px; }
+    .loc-content { text-align: left; }
+    .loc-stats { justify-content: space-around; }
+    .organic-bg { width: 100%; left: 0; top: 0; border-radius: 0; height: 100%; opacity: 0.3; }
+    .map-frame { box-shadow: 10px 10px 0 var(--primary-orange); }
+}
+/* --- Space Planning (深海儀表板風格) --- */
+.bg-deep-ocean {
+    background-color: #0f172a; /* 深藍色背景，接近你的 Logo 深色 */
+    padding: 120px 0;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+}
+
+/* 確保 hex 背景只在 #spaces 區塊內顯示 */
+#spaces {
+    position: relative;
+    overflow: hidden;
+}
+
+/* 背景的六角形網格裝飾 */
+/* --- 優化後的紋路 (柔和羽化版) --- */
+.hex-bg-pattern {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    
+    /* 原本的紋路設定 (不變) */
+    background-image: 
+        linear-gradient(30deg, #1e293b 12%, transparent 12.5%, transparent 87%, #1e293b 87.5%, #1e293b),
+        linear-gradient(150deg, #1e293b 12%, transparent 12.5%, transparent 87%, #1e293b 87.5%, #1e293b),
+        linear-gradient(30deg, #1e293b 12%, transparent 12.5%, transparent 87%, #1e293b 87.5%, #1e293b),
+        linear-gradient(150deg, #1e293b 12%, transparent 12.5%, transparent 87%, #1e293b 87.5%, #1e293b),
+        linear-gradient(60deg, #1e293b77 25%, transparent 25.5%, transparent 75%, #1e293b77 75%, #1e293b77),
+        linear-gradient(60deg, #1e293b77 25%, transparent 25.5%, transparent 75%, #1e293b77 75%, #1e293b77);
+    background-size: 80px 140px;
+    background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+    
+    /* ★ 改動 1: 降低不透明度 (讓它更隱晦一點，不要搶戲) */
+    opacity: 0.1; /* 原本是 0.3，改淡一點 */
+
+    /* ★ 改動 2: 加入混合模式 (讓紋路跟背景色融合，而不是疊在上面) */
+    mix-blend-mode: overlay; 
+
+    /* ★ 改動 3: 關鍵魔法！上下邊緣漸層遮罩 (讓頭尾慢慢消失) */
+    -webkit-mask-image: linear-gradient(to bottom, 
+        transparent 0%, 
+        black 20%, 
+        black 80%, 
+        transparent 100%
+    );
+    mask-image: linear-gradient(to bottom, 
+        transparent 0%, 
+        black 20%, 
+        black 80%, 
+        transparent 100%
+    );
+
+    z-index: 0;
+    pointer-events: none; /* 確保滑鼠穿透，不要擋到點擊 */
+}
+
+.text-highlight { color: var(--primary-orange); }
+.text-gray { color: #94a3b8; font-size: 0.95rem; margin-top: 20px; }
+
+/* Grid 排版 */
+.space-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 40px;
+    margin-top: 60px;
+}
+
+/* 卡片本體 */
+.space-card {
+    background: rgba(30, 41, 59, 0.7); /* 半透明深色 */
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+}
+
+.space-card:hover {
+    transform: translateY(-10px);
+}
+
+/* 六角形圖片框架 */
+.hex-frame {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 30px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* CSS 裁切成六角形 */
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: #000;
+    transition: 0.3s;
+}
+
+.hex-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.1); /* 稍微放大填滿 */
+}
+
+/* --- 各種顏色的光暈效果 --- */
+/* 紫色 - 住宿 */
+.glow-purple:hover { border-color: #8e44ad; box-shadow: 0 0 30px rgba(142, 68, 173, 0.3); }
+.glow-purple .hex-frame { background: #8e44ad; } 
+
+/* 淺藍 - 醫護 */
+.glow-cyan:hover { border-color: #3498db; box-shadow: 0 0 30px rgba(52, 152, 219, 0.3); }
+.glow-cyan .hex-frame { background: #3498db; }
+
+/* 綠色 - 儲藏 */
+.glow-green:hover { border-color: #2ecc71; box-shadow: 0 0 30px rgba(46, 204, 113, 0.3); }
+.glow-green .hex-frame { background: #2ecc71; }
+
+/* 橘色 - 盥洗 */
+.glow-orange:hover { border-color: #d35400; box-shadow: 0 0 30px rgba(211, 84, 0, 0.3); }
+.glow-orange .hex-frame { background: #d35400; }
+
+
+/* 文字內容 */
+.space-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.space-icon {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.8rem;
+    display: flex; align-items: center; justify-content: center;
+}
+
+.space-title h4 {
+    font-size: 1.2rem;
+    color: #fff;
+    font-weight: 500;
+}
+
+.space-features {
+    text-align: left;
+    color: #cbd5e1; /* 淺灰藍字 */
+    font-size: 0.9rem;
+    padding-left: 20px;
+    list-style: disc;
+}
+
+.space-features li {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+/* RWD 調整 */
+@media (max-width: 768px) {
+    .space-grid { grid-template-columns: 1fr; }
+    .space-features { text-align: center; list-style: none; padding-left: 0; }
+}
+/* 進度軸外框 */ 
+.scroll-progress {
+     position: fixed; 
+     left: 20px; /* 靠左邊的位置，可改成右邊 */
+     top: 50%; 
+     transform: translateY(-50%); 
+     width: 6px; /* 軸的寬度 */
+     height: 240px; /* 軸的總長度 */ 
+     background: rgba(255, 255, 255, 0.25); /* 軸的底色 */
+     backdrop-filter: blur(4px); 
+     border-radius: 6px; 
+     z-index: 9999; } 
+
+.scroll-progress-bar { 
+    width: 100%; 
+    height: 0%; 
+    background:linear-gradient(to bottom,
+    rgba(255, 215, 90, 0.9),
+    rgba(255, 122, 0, 0.9)
+    );
+    border-radius: 6px; 
+    box-shadow: 0 0 8px rgba(255, 150, 50, 0.7);
+}
+/* --- Master Plan Showcase (全區配置特化) --- */
+.plan-showcase {
+    display: flex;
+    gap: 50px;
+    margin-bottom: 80px;
+    align-items: center;
+}
+
+/* 左側：互動地圖區 */
+.plan-interactive {
+    position: relative; /* 關鍵：讓絕對定位的標記點可以對準這裡 */
+    flex: 2;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    border: 1px solid #ddd;
+}
+
+.main-plan {
+    width: 100%;
+    display: block;
+    transition: transform 0.5s;
+}
+
+/* 互動標記點 (Hotspot) */
+.hotspot {
+    position: absolute;
+    /* top 和 left 由 HTML 直接設定 */
+    cursor: pointer;
+    z-index: 10;
+}
+
+/* 標記點本體 (六角形) */
+.hotspot-dot {
+    width: 30px; height: 30px;
+    background: var(--primary-orange);
+    color: #fff;
+    font-weight: bold;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    position: relative;
+    z-index: 2;
+    transition: 0.3s;
+}
+
+/* 標記點的波紋動畫 */
+.hotspot::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 100%; height: 100%;
+    background: rgba(245, 138, 62, 0.6);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    animation: pulse-ring 2s infinite;
+    z-index: 1;
+}
+
+@keyframes pulse-ring {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+    100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+}
+
+/* 滑鼠移過去顯示標籤 */
+.hotspot-label {
+    position: absolute;
+    left: 40px; top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0; /* 預設隱藏 */
+    transition: 0.3s;
+    pointer-events: none;
+}
+
+.hotspot:hover .hotspot-label { opacity: 1; left: 45px; }
+.hotspot:hover .hotspot-dot { transform: scale(1.2); background: var(--primary-blue); }
+
+/* 右側：圖例說明 */
+.plan-legend {
+    flex: 1;
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid #eee;
+}
+
+.plan-legend h4 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    color: #222;
+    border-bottom: 2px solid var(--primary-orange);
+    padding-bottom: 10px;
+    display: inline-block;
+}
+
+.plan-legend p { color: #666; font-size: 0.95rem; margin-bottom: 25px; }
+
+.legend-list li {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+}
+
+.legend-list .num {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ddd;
+    line-height: 1;
+}
+
+.legend-list .text strong { display: block; color: #333; margin-bottom: 3px; }
+.legend-list .text span { font-size: 0.85rem; color: #888; }
+
+/* 其他圖面 Grid */
+.other-works-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.work-item { position: relative; overflow: hidden; border-radius: 8px; }
+.work-item img { width: 100%; transition: 0.5s; }
+.work-item:hover img { transform: scale(1.05); }
+
+.work-caption {
+    position: absolute; bottom: 0; left: 0; width: 100%;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+    color: #fff;
+    padding: 20px 15px 10px;
+    font-size: 0.9rem;
+    opacity: 0; transition: 0.3s;
+}
+.work-item:hover .work-caption { opacity: 1; }
+
+/* RWD 手機版 */
+@media (max-width: 900px) {
+    .plan-showcase { flex-direction: column; }
+    .plan-interactive { width: 100%; }
+    .hotspot { transform: scale(0.8); } /* 手機版標記點縮小一點 */
+}
+/* --- 空間需求 (深色科技版 + 2x2 排版) --- */
+
+/* 1. 網格容器：強制設定為 2 欄 */
+.space-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 分成兩欄 */
+    gap: 40px; /* 卡片間距 */
+    margin-top: 60px;
+}
+
+/* 2. 卡片本體 (深色半透明玻璃感) */
+.space-card {
+    background: rgba(30, 41, 59, 0.7); /* 深藍色半透明 */
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 40px 30px; /* 增加一點內距讓版面舒服 */
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.space-card:hover {
+    transform: translateY(-10px); /* 懸浮效果 */
+}
+
+/* 3. 六角形圖片框架 (關鍵！) */
+.hex-frame {
+    width: 140px;
+    height: 140px;
+    margin-bottom: 25px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* CSS 切割六角形 */
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: #000;
+    transition: 0.3s;
+}
+
+.hex-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.1);
+}
+
+/* 4. 發光特效 (對應你的 HTML class) */
+/* 紫色 */
+.glow-purple:hover { border-color: #8e44ad; box-shadow: 0 0 30px rgba(142, 68, 173, 0.3); }
+.glow-purple .hex-frame { background: #8e44ad; } 
+
+/* 淺藍 */
+.glow-cyan:hover { border-color: #3498db; box-shadow: 0 0 30px rgba(52, 152, 219, 0.3); }
+.glow-cyan .hex-frame { background: #3498db; }
+
+/* 綠色 */
+.glow-green:hover { border-color: #2ecc71; box-shadow: 0 0 30px rgba(46, 204, 113, 0.3); }
+.glow-green .hex-frame { background: #2ecc71; }
+
+/* 橘色 */
+.glow-orange:hover { border-color: #d35400; box-shadow: 0 0 30px rgba(211, 84, 0, 0.3); }
+.glow-orange .hex-frame { background: #d35400; }
+
+/* 5. 文字內容 */
+.space-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.space-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.8rem;
+    display: flex; align-items: center; justify-content: center;
+}
+
+.space-title h4 {
+    font-size: 1.3rem;
+    color: #fff;
+    font-weight: 500;
+}
+
+/* 列表樣式 */
+.space-features {
+    text-align: left;
+    color: #cbd5e1; /* 淺灰藍字 */
+    font-size: 0.95rem;
+    padding-left: 20px;
+    list-style: disc; /* 實心圓點 */
+    line-height: 1.8;
+}
+
+/* RWD 手機版：螢幕變小時自動變成單欄 */
+@media (max-width: 768px) {
+    .space-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* --- Footer (強制保持原樣) --- */
+footer {
+    background: #111 !important; /* 加 !important 強制鎖定深黑色 */
+    color: #aaa !important;      /* 強制鎖定文字顏色 */
+    padding: 80px 0 40px;
+    position: relative;          /* 保持層級正確 */
+    z-index: 10;                 /* 確保它壓在所有背景上面 */
+}
+
+/* 確保裡面的連結顏色也固定 */
+.footer-logo { color: #fff !important; }
+.social-links a { color: #fff !important; }
+/* --- 隱藏原本的滑鼠，改用自訂的 --- */
+body {
+    cursor: none; /* 隱藏預設滑鼠 */
+}
+
+a, button, .hotspot, .menu-trigger {
+    cursor: none; /* 確保連結上也隱藏 */
+}
+
+/* 中心的小圓點 (即時跟隨) */
+.cursor-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--primary-orange);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 9999;
+    pointer-events: none; /* 讓點擊穿透 */
+    transform: translate(-50%, -50%);
+}
+
+/* 外圈的六角形 (延遲跟隨 + 呼吸感) */
+.cursor-hex {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(245, 138, 62, 0.5); /* 橘色半透明框 */
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 9998;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, border-color 0.3s;
+    
+    /* CSS 畫六角形 */
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: rgba(245, 138, 62, 0.05); /* 極淡背景 */
+}
+
+/* 當滑鼠懸停在連結上時的變化 */
+body.hovering .cursor-hex {
+    width: 60px;
+    height: 60px;
+    background: rgba(245, 138, 62, 0.2);
+    border-color: var(--primary-orange);
+}
+/* --- Loading Screen --- */
+#loader {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #0f172a; /* 深藍色背景 */
+    z-index: 99999; /* 確保蓋在所有東西上面 */
+    display: flex; justify-content: center; align-items: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.loader-content {
+    text-align: center;
+    color: #fff;
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+
+/* 六角形呼吸動畫 */
+.hex-spinner {
+    width: 60px; height: 60px;
+    background: var(--primary-orange);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    animation: breathe 2s infinite ease-in-out;
+}
+
+@keyframes breathe {
+    0%, 100% { transform: scale(0.8); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 30px var(--primary-orange); }
+}
+
+.loader-content p {
+    font-family: 'Noto Serif TC', serif;
+    letter-spacing: 5px;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+/* 讀取條 */
+.loading-bar {
+    width: 200px; height: 2px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    width: 0%; height: 100%;
+    background: #fff;
+    animation: loadProgress 2s ease-out forwards;
+}
+
+@keyframes loadProgress { 0% { width: 0%; } 100% { width: 100%; } }
+
+/* 當 JS 加上 .loaded 時，讓 loader 消失 */
+.loaded #loader {
+    opacity: 0;
+    visibility: hidden;
+}
+/* --- 自訂瀏覽器捲軸 (Webkit only: Chrome, Safari, Edge) --- */
+
+/* 1. 捲軸軌道 (原本灰色那條) */
+::-webkit-scrollbar {
+    width: 8px; /* 變很細 */
+    background: #0f172a; /* 背景改成深藍色，配合你的主題 */
+}
+
+/* 2. 捲軸拉桿 (你會拖動的那塊) */
+::-webkit-scrollbar-thumb {
+    background: #334155; /* 深灰色 */
+    border-radius: 4px;   /* 圓角 */
+    border: 2px solid #0f172a; /* 加個邊框讓它看起來變細 */
+}
+
+/* 3. 滑鼠移上去時變色 */
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-orange); /* 變橘色！ */
+}
+/* --- Project Log (垂直時間軸風格) --- */
+
+.timeline {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px 0;
+}
+
+/* 1. 中間那條貫穿的線 */
+.timeline-line {
+    position: absolute;
+    left: 20px; /* 線的位置 */
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #ddd;
+    z-index: 0;
+}
+
+/* 2. 每個日誌項目 */
+.timeline-item {
+    position: relative;
+    margin-bottom: 50px; /* 項目之間的距離 */
+    padding-left: 60px; /* 留位置給左邊的線和點 */
+    display: flex;
+    flex-direction: column;
+}
+
+/* 3. 時間軸節點 (六角形) */
+.timeline-marker {
+    position: absolute;
+    left: 6px; /* 調整節點位置對準線 */
+    top: 0;
+    width: 30px;
+    height: 30px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 畫出橘色六角形 */
+.hex-dot {
+    width: 16px;
+    height: 16px;
+    background: #fff;
+    border: 3px solid #ccc; /* 預設灰色 */
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    transition: 0.3s;
+    transform: scale(1);
+}
+
+/* 4. 右邊的內容卡片 */
+.timeline-content {
+    background: #fff;
+    padding: 25px 30px;
+    border-radius: 8px;
+    border-left: 4px solid transparent; /* 預留左邊框顏色 */
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    transition: 0.3s;
+    position: relative;
+}
+
+/* 卡片上的小三角形 (指向左邊) */
+.timeline-content::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 10px;
+    width: 0; 
+    height: 0; 
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent; 
+    border-right: 8px solid #fff; /* 三角形顏色跟卡片一樣 */
+}
+
+/* 5. 互動效果 (Hover) */
+.timeline-item:hover .hex-dot {
+    background: var(--primary-orange);
+    border-color: var(--primary-orange);
+    transform: scale(1.5); /* 點變大 */
+}
+
+.timeline-item:hover .timeline-content {
+    transform: translateX(10px); /* 卡片往右滑一點 */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    border-left-color: var(--primary-orange); /* 左邊出現橘色條 */
+}
+
+/* 內容文字樣式 */
+.date-badge {
+    display: inline-block;
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 700;
+    color: #999;
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+}
+
+.timeline-content h4 {
+    margin: 10px 0;
+    font-size: 1.2rem;
+    color: #333;
+}
+
+.timeline-content p {
+    font-size: 0.95rem;
+    color: #666;
+    line-height: 1.6;
+}
+
+.timeline-content .tag {
+    background: #eee;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    color: #666;
+    border-radius: 4px;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+/* 手機版調整 */
+@media (max-width: 600px) {
+    .timeline { padding-left: 10px; }
+    .timeline-content { padding: 20px; }
+}
+/* ==========================================
+   Floating Gallery 浮生拾光 (滑鼠軌跡照片牆)
+   ========================================== */
+
+/* 1. 照片牆的容器 */
+#gallery-container {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; /* 關鍵！讓滑鼠穿透容器，不會擋到你原本的滑鼠操作 */
+    z-index: 1; /* 放在文字(z-index:10)的後面，或者你可以改成 20 蓋住文字 */
+}
+/* --- Floating Gallery 修改版 --- */
+
+.trail-img {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    width: 180px;   /* 寬度固定 */
+    height: 100px;  /* 高度固定 */
+    
+    /* ★ 2. 讓照片填滿框框，不要變形 (裁切掉多餘部分) */
+    object-fit: cover; 
+
+    /* ★ 3. 圓角設定 (數值越大越圓) */
+    border-radius: 20px;
+    
+    /* ★ 關鍵：改成 1.2s (跟 JS 一樣快) */
+    animation: galleryAnim 1.2s ease-out forwards;
+    
+    will-change: transform, opacity;
+}
+
+@keyframes galleryAnim {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+    15% {
+        opacity: 1; /* 快速出現 */
+        transform: translate(-50%, -50%) scale(1);
+    }
+    60% {
+        opacity: 1; /* 短暫停留 */
+        transform: translate(-50%, -50%) scale(1);
+    }
+    100% {
+        opacity: 0; /* 快速消失 */
+        transform: translate(-50%, -70%) scale(1); /* 往上飄一點點就好 */
+    }
+}
+
+#floating-gallery-section {
+    cursor: default; /* 或者你可以設成 crosshair (十字) 更有設計感 */
+}
+/* --- 容器設定 --- */
+/* --- 新版 Reel Section (橫向影音捲動) --- */
+#horz-scroll-section {
+    position: relative;
+    width: 100%;
+    height: 100vh; /* 佔滿全螢幕 */
+    background-color: #000000; /* 改為黑色背景，更有質感 */
+    color: #000000;
+    overflow: hidden; /* 隱藏超出的橫向卷軸 */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    z-index: 10;
+}
+
+/* 標題樣式 */
+.reel-header {
+    position: absolute;
+    top: 10%;
+    left: 5%;
+    z-index: 5;
+    mix-blend-mode: difference; /* 讓文字遇到亮色圖片時變黑 */
+    pointer-events: none;
+}
+
+.reel-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    margin: 0;
+    line-height: 1;
+}
+
+.reel-subtitle {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    opacity: 0.7;
+    margin-top: 10px;
+}
+
+/* 軌道容器 */
+.reel-container {
+    width: 100%;
+    height: 60vh;
+    display: flex;
+    align-items: center;
+}
+
+/* 實際移動的長條軌道 */
+.reel-track {
+    display: flex;
+    gap: 4vw; /* 圖片之間的間距 */
+    padding-left: 30vw; /* 初始留白，讓第一張圖不要貼在最左邊 */
+    width: max-content; /* 寬度依內容自動撐開 */
+}
+
+/* 單個項目設定 */
+.reel-item {
+    position: relative;
+    width: 35vw; /* 圖片寬度 (依螢幕比例) */
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+/* 圖片/影片外框 */
+.video-wrapper {
+    width: 100%;
+    height: 25vw; /* 圖片高度 */
+    overflow: hidden;
+    background: #222;
+}
+
+.video-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease, filter 0.6s ease;
+    filter: grayscale(100%); /* 預設黑白 */
+}
+
+/* 滑鼠滑過特效 */
+.reel-item:hover .video-wrapper img {
+    transform: scale(1.1); /* 放大 */
+    filter: grayscale(0%); /* 變彩色 */
+}
+
+/* 底部資訊 */
+.reel-info {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-family: 'Noto Sans TC', sans-serif;
+    border-top: 1px solid rgba(255,255,255,0.3);
+    padding-top: 10px;
+}
+
+.reel-info .id { 
+    font-weight: 700; color: #ff5e00; 
+    font-size: 1.5rem;
+}
+.reel-info .name {
+    font-family: 'Noto Serif TC', serif; /* 改用襯線體 */
+    font-weight: 600;      /* 字體加粗 */
+    letter-spacing: 2px;   /* 增加字距，讓呼吸感更好 */
+    font-size: 1.5rem;     /* 稍微調大一點 */
+    color: #4a4a4a;        /* 深灰色，比純黑更有質感 */
+}
+/* 右邊列表項目的基礎設定 */
+.legend-list li {
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent; 
+    padding-left: 15px;
+    opacity: 0.6; 
+    border-radius: 0 10px 10px 0; /* 加一點圓角，讓米黃色背景好看一點 */
+}
+
+/* 數字原本的樣子 */
+.legend-list li .num {
+    transition: all 0.3s ease;
+    color: #ccc; /* 平常是灰色 */
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: inline-block;
+    margin-right: 10px;
+}
+
+/* --- 當被觸發時的樣式 (Active) --- */
+
+.legend-list li.active {
+    opacity: 1;
+    /* 【這裡保留】淡淡的米黃色背景 */
+    background-color: rgba(230, 126, 34, 0.1); 
+    border-left: 5px solid #e67e22; 
+    transform: translateX(10px); 
+}
+
+/* 讓數字「變亮橘色」並「放大」 */
+.legend-list li.active .num {
+    color: #e67e22;            /* 字體變亮橘色 */
+    background-color: transparent; /* 數字本身不要背景色 */
+    transform: scale(1.3);     /* 數字放大 1.3 倍 */
+    font-weight: 900;          /* 字體加粗 */
+}
+
+/* 標題文字也變深黑，對比度更好 */
+.legend-list li.active .text strong {
+    color: #000;
+}
+/* 針對社會議題卡片進行上二下二的佈局修改 */
+#issues .cards-grid {
+    display: grid;
+    /* 設定為兩欄，每欄等寬 */
+    grid-template-columns: repeat(2, 1fr); 
+    /* 設定卡片之間的間距 */
+    gap: 30px; 
+    /* 限制最大寬度並居中，避免在大螢幕上拉得太開 */
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* 確保在手機版等小螢幕時恢復成單欄排列，以利閱讀 */
+@media (max-width: 768px) {
+    #issues .cards-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* 卡片本體 */
+.space-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    background: transparent; /* 確保不顯示圖片 */
+}
+
+/* hover 背景圖片（預設完全隱藏） */
+.space-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--bg);
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.08);
+    transition:
+        opacity 0.45s ease,
+        transform 0.6s ease,
+        visibility 0s linear 0.45s;
+    z-index: 1;
+}
+
+/* hover 才顯示圖片 */
+.space-card:hover::before {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition:
+        opacity 0.45s ease,
+        transform 0.6s ease,
+        visibility 0s;
+}
+.space-info,
+.hex-frame {
+    position: relative;
+    z-index: 2;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.space-card:hover .space-info,
+.space-card:hover .hex-frame {
+    opacity: 0;
+    transform: translateY(8px);
+}
+/* 卡片內的實體圖片：預設隱藏 */
+.space-card .image {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease;
+    z-index: 1;
+}
+
+/* 圖片鋪滿 */
+.space-card .image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* hover 才顯示圖片 */
+.space-card:hover .image {
+    opacity: 1;
+    visibility: visible;
+}
